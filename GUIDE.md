@@ -241,6 +241,65 @@ The home page is located at `/` and configured in `public/data/home.json`. Click
 
 ---
 
+## Exporting Grids as PNG Images
+
+Both the annual review grid (`/:year`) and the Top 20 page (`/top-20`) include a **Save as Image** button that renders the current cover grid directly in the browser and downloads a high-resolution `.png`:
+
+- **Year pages:** Exports a 6-column grid with `Games I've played in {year}`, the active sort option label, rating badges, and `#1`–`#N` rank badges (when *Perfectly Ranked* or *Soundtracks Ranked* is selected).
+- **Top 20 page:** Exports a clean 5×4 cover-art grid with `My Top 20 Games of All Time` and `#1`–`#20` rank badges (no descriptions or extra text).
+
+### Syncing Local Covers (`npm run sync:covers`)
+
+Because external cover hosts (Steam / SteamGridDB) don't always allow browser canvas exports (CORS), run:
+
+```bash
+npm run sync:covers
+```
+
+- Downloads local copies of every `coverUrl` from `public/data/reviews.json` and `public/data/top20.json` into `public/covers/` (git-ignored) and writes `public/covers/manifest.json`.
+- Already-cached images are skipped automatically, and removed covers are cleaned up.
+- GitHub Actions runs `npm run sync:covers` automatically before `npm run build` on every deploy to GitHub Pages.
+
+---
+
+## Page Background Images
+
+Each page type (and each review year) can display its own fixed background image behind the centered translucent content column.
+
+1. Drop your images into `public/backgrounds/` (recommended: `1920×1080` or `2560×1440`, `.webp` or `.jpg`, under ~500 KB).
+2. Map each page to its image path (or an external `https://...` URL) under `"backgrounds"` in `public/data/site.json`:
+
+```json
+"backgrounds": {
+  "home": {
+    "url": "/backgrounds/home.webp",
+    "brightness": 0.95,
+    "dim": 0.1
+  },
+  "top20": "/backgrounds/top20.webp",
+  "everyGame": {
+    "url": "/backgrounds/every-game.webp",
+    "brightness": 0.68,
+    "dim": 0.3
+  },
+  "about": "",
+  "years": {
+    "2026": {
+      "url": "/backgrounds/2026.webp",
+      "brightness": 0.75,
+      "dim": 0.24
+    },
+    "2027": ""
+  }
+}
+```
+
+- Each entry can be either a plain image path string (using the defaults in `src/index.css`) or an object with optional `"brightness"` (`0` to `1+`) and `"dim"` (`0` to `1` dark overlay opacity) for per-page tuning.
+- Leave any entry as `""` (or omit it) to keep the default solid `#181818` background for that page.
+- Global fallback values and center column translucency live at the top of `src/index.css` (`--page-bg-brightness`, `--page-bg-dim`, `--main-surface`, `--main-surface-blur`).
+
+---
+
 ## Browser Tab Title and Icon
 
 - **Tab text:** Edit the `<title>` tag in `index.html`.

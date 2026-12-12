@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import type { GameReview } from '../types'
 import { ReviewCardContent } from './ReviewCardContent'
 
@@ -29,7 +30,7 @@ export function ReviewDialog({ review, onClose }: ReviewDialogProps) {
     }
   }, [handleClose])
 
-  return (
+  return createPortal(
     <div className="dialog-backdrop" onClick={handleClose} role="presentation">
       <div
         className="dialog"
@@ -44,6 +45,7 @@ export function ReviewDialog({ review, onClose }: ReviewDialogProps) {
           </button>
         </ReviewCardContent>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

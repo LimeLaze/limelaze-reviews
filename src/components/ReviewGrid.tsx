@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { GameReview, SoundtracksData, SortingData } from '../types'
+import { exportGridImage } from '../utils/exportGridImage'
 import {
   DEFAULT_RANKING,
   DEFAULT_SORTING_DESCRIPTIONS,
@@ -33,6 +34,7 @@ const SORT_OPTIONS: SortOption[] = [
 
 export function ReviewGrid({ year, reviews, sorting, soundtracks }: ReviewGridProps) {
   const [sortMode, setSortMode] = useState<SortMode>('release')
+  const [exporting, setExporting] = useState(false)
 
   const rankingList = sorting?.ranking ?? DEFAULT_RANKING
   const soundtrackRankingList = soundtracks?.ranking ?? DEFAULT_RANKING
@@ -41,6 +43,9 @@ export function ReviewGrid({ year, reviews, sorting, soundtracks }: ReviewGridPr
     return sortReviews(reviews, sortMode, rankingList, soundtrackRankingList)
   }, [reviews, sortMode, rankingList, soundtrackRankingList])
 
+  const activeSortOption =
+    SORT_OPTIONS.find((option) => option.id === sortMode) ?? SORT_OPTIONS[0]
+
   const activeDescription =
     sortMode === 'soundtrack'
       ? soundtracks?.description ??
@@ -48,6 +53,31 @@ export function ReviewGrid({ year, reviews, sorting, soundtracks }: ReviewGridPr
         sorting?.descriptions?.soundtrack ??
         DEFAULT_SORTING_DESCRIPTIONS.soundtrack
       : sorting?.descriptions?.[sortMode] ?? DEFAULT_SORTING_DESCRIPTIONS[sortMode]
+
+  const handleExportImage = async () => {
+    if (exporting || sortedReviews.length === 0) return
+    setExporting(true)
+    try {
+      const showRank = sortMode === 'perfect' || sortMode === 'soundtrack'
+      const sortSlug = activeSortOption.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+      await exportGridImage({
+        title: `Games I've played in ${year}`,
+        subtitle: activeSortOption.label,
+        columns: 6,
+        filename: `games-played-in-${year}-${sortSlug}.png`,
+        items: sortedReviews.map((review, index) => ({
+          title: review.title,
+          coverUrl: review.coverUrl,
+          rating: review.rating,
+          rank: showRank ? index + 1 : undefined,
+        })),
+      })
+    } catch (err) {
+      console.error('Failed to export review grid image:', err)
+    } finally {
+      setExporting(false)
+    }
+  }
 
   if (reviews.length === 0) {
     return (
@@ -90,6 +120,33 @@ export function ReviewGrid({ year, reviews, sorting, soundtracks }: ReviewGridPr
           </li>
         ))}
       </ul>
+      <div className="export-actions">
+        <button
+          type="button"
+          className="export-image-btn"
+          onClick={() => {
+            void handleExportImage()
+          }}
+          disabled={exporting}
+          title="Download this grid as a PNG image"
+        >
+          <svg
+            className="export-image-icon"
+            viewBox="0 0 16 16"
+            width="13"
+            height="13"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M8 2.5v7.5m0 0-3-3m3 3 3-3M2.5 12.5h11" />
+          </svg>
+          <span>{exporting ? 'Saving…' : 'Save as Image'}</span>
+        </button>
+      </div>
     </div>
   )
 }

@@ -8,5 +8,31 @@
       "label": "Steam Profile",
       "url": "https://steamcommunity.com/id/LimeLaze/"
     }
-  ]
+  ],
+  "backgrounds": {
+    "home": {
+      "url": "/backgrounds/home.webp",
+      "brightness": 0.95,
+      "dim": 0.1
+    },
+    "top20": {
+      "url": "/backgrounds/top20.webp",
+      "brightness": 0.92,
+      "dim": 0.12
+    },
+    "everyGame": {
+      "url": "/backgrounds/every-game.webp",
+      "brightness": 0.68,
+      "dim": 0.3
+    },
+    "about": "",
+    "years": {
+      "2026": {
+        "url": "/backgrounds/2026.webp",
+        "brightness": 0.75,
+        "dim": 0.24
+      },
+      "2027": ""
+    }
+  }
 }

@@ -1,20 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { Top20Data, Top20Game } from '../types'
-
-function resolveAssetUrl(url: string): string {
-  if (url.startsWith('http://') || url.startsWith('https://')) {
-    return url
-  }
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
-  const cleanPath = url.replace(/^\//, '')
-  return base ? `${base}/${cleanPath}` : `/${cleanPath}`
-}
+import { exportGridImage } from '../utils/exportGridImage'
+import { resolveAssetUrl } from '../utils/pageBackground'
 
 export function Top20Page() {
   const [comments, setComments] = useState<string | null>(null)
   const [games, setGames] = useState<Top20Game[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [exporting, setExporting] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -60,6 +54,27 @@ export function Top20Page() {
     return <p className="load-error">{error}</p>
   }
 
+  const handleExportImage = async () => {
+    if (exporting || games.length === 0) return
+    setExporting(true)
+    try {
+      await exportGridImage({
+        title: 'My Top 20 Games of All Time',
+        columns: 5,
+        filename: 'my-top-20-games-of-all-time.png',
+        items: games.map((game) => ({
+          title: game.title,
+          coverUrl: game.coverUrl,
+          rank: game.rank,
+        })),
+      })
+    } catch (err) {
+      console.error('Failed to export Top 20 image:', err)
+    } finally {
+      setExporting(false)
+    }
+  }
+
   return (
     <section className="top20-page">
       <h1 className="page-title">My Top 20 Games of All Time</h1>
@@ -89,6 +104,35 @@ export function Top20Page() {
           </li>
         ))}
       </ol>
+      {games.length > 0 && (
+        <div className="export-actions">
+          <button
+            type="button"
+            className="export-image-btn"
+            onClick={() => {
+              void handleExportImage()
+            }}
+            disabled={exporting}
+            title="Download your Top 20 cover grid as a PNG image"
+          >
+            <svg
+              className="export-image-icon"
+              viewBox="0 0 16 16"
+              width="13"
+              height="13"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M8 2.5v7.5m0 0-3-3m3 3 3-3M2.5 12.5h11" />
+            </svg>
+            <span>{exporting ? 'Saving…' : 'Save as Image'}</span>
+          </button>
+        </div>
+      )}
     </section>
   )
 }

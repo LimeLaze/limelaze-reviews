@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "import:steam": "node scripts/import-steam-reviews.ts"
+    "import:steam": "node scripts/import-steam-reviews.ts",
+    "sync:covers": "node scripts/sync-covers.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",

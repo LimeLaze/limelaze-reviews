@@ -3,9 +3,28 @@ export type SocialLink = {
   url: string
 }
 
+export type PageBackgroundEntry =
+  | string
+  | {
+      url: string
+      /** CSS brightness multiplier (0 to 1+, e.g. 0.72). */
+      brightness?: number
+      /** Dark overlay opacity from 0 (none) to 1 (solid black). */
+      dim?: number
+    }
+
+export type PageBackgrounds = {
+  home?: PageBackgroundEntry
+  top20?: PageBackgroundEntry
+  everyGame?: PageBackgroundEntry
+  about?: PageBackgroundEntry
+  years?: Record<string, PageBackgroundEntry>
+}
+
 export type SiteConfig = {
   years: number[]
   socialLinks: SocialLink[]
+  backgrounds?: PageBackgrounds
 }
 
 export type GameReview = {
